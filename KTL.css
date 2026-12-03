@@ -7,7 +7,7 @@
 	* 2019-2023
     */
 
-/* KTL CSS version: 0.14.4*/
+/* KTL CSS version: 0.14.5*/
 
 /************ KTL Spacing Constants **************/
 :root {
@@ -1062,6 +1062,7 @@ body.ktlKioskMode { /* Add extra space at top of screen in kiosk mode, to preven
 	#addVersionInfoDiv,
 	.bulkEditCb,
 	.ktlBookmarksContainer,
+	.ktlHideShowColumnIcon,
 	.ktlUtilityBar {
 		display: none !important;
 	}
