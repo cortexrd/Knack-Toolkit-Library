@@ -7,7 +7,7 @@
 	* 2019-2023
     */
 
-/* KTL CSS version: 0.14.5*/
+/* KTL CSS version: 0.14.6*/
 
 /************ KTL Spacing Constants **************/
 :root {
@@ -1208,6 +1208,27 @@ body.ktlKioskMode { /* Add extra space at top of screen in kiosk mode, to preven
 	border-color: #999;
 	border-style: ridge;
 	pointer-events: all;
+}
+
+/* Narrow screens (tablets, portrait monitors): the keys shrink to the screen width instead of overflowing. */
+#simple-keyboard {
+	max-width: 100vw;
+	box-sizing: border-box;
+}
+
+#simple-keyboard .hg-rows {
+	min-width: 0;
+	max-width: 100vw;
+	box-sizing: border-box;
+}
+
+#simple-keyboard .hg-row {
+	min-width: 0;
+}
+
+#simple-keyboard .hg-button {
+	min-width: 0 !important;
+	flex-shrink: 1;
 }
 
 .hg-layout-numeric .hg-rows {

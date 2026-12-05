@@ -1,5 +1,9 @@
 # Knack Toolkit Library Changelog
 
+## CSS 0.14.6    *2026-12-05*
+
+- CSS 0.14.6: the virtual keyboard fits narrow screens (tablets, portrait monitors): keys shrink to the screen width instead of running off the right edge
+
 ## 0.42.27    *2026-11-05*
 
 - `_pdf`: new `[ask, Filename, Description]` group, e.g. `_pdf=[ask, Filename, Description]` (no template) or `_pdf=[Brief], [ask, Filename]`. Create PDF then opens a dialog first, prefilled with the names the service would use (the filename, the upload's Description, or both with a bare `[ask]`), that the user can change before the PDF is made; the dialog also says when the PDF of these records already exists and will be replaced, so the "Replace it?" question is not asked again. Knack keeps only lowercase letters, digits, `_` and `.` in a file name: the dialog shows the stored name under the Filename field while typing, bold in the app's link color (dashes and spaces become `_`, accents plain letters, the rest dropped), and a (?) next to Filename explains the rule. Views without the group work as before
