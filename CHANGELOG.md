@@ -1,5 +1,9 @@
 # Knack Toolkit Library Changelog
 
+## 0.42.28    *2026-12-05*
+
+- Virtual keyboard: text that reaches the field another way (paste, physical keyboard, remote view of the Android kiosk) is now picked up by the keyboard. Before, its own copy of the field was stale, so the next key replaced the whole field with that copy (paste "Hello World", tap "!" → "!") and Backspace seemed to do nothing. A paste lands at the caret and the keys continue from there
+
 ## CSS 0.14.6    *2026-12-05*
 
 - CSS 0.14.6: the virtual keyboard fits narrow screens (tablets, portrait monitors): keys shrink to the screen width instead of running off the right edge

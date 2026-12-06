@@ -7,7 +7,7 @@
  * 2019-2026
  * */
 
-const KTL_VERSION = '0.42.27';
+const KTL_VERSION = '0.42.28';
 
 const IFRAME_WND_ID = 'iFrameWnd';
 window.IFRAME_WND_ID = IFRAME_WND_ID;
@@ -35521,6 +35521,14 @@ function Ktl($, appInfo) {
                             target = null;
                         })
                     });
+
+                    // Text changed in the field without the virtual keyboard (paste, physical or remote keyboard):
+                    // its own buffer would otherwise overwrite the field at the next key.
+                    document.addEventListener('input', event => {
+                        if (event.target !== target || keyboard.getInput() === target.value) return;
+                        keyboard.setInput(target.value);
+                        keyboard.setCaretPosition(target.selectionStart, target.selectionEnd);
+                    }, true);
 
                     $(document).on('mousedown', event => {
                         if ($(event.target).closest('#simple-keyboard').length == 0
