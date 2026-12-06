@@ -1,5 +1,9 @@
 # Knack Toolkit Library Changelog
 
+## 0.42.30    *2026-12-06*
+
+- Virtual keyboard: KTL's own popups (the password box, Dev Tools) are moved above the keyboard when it opens over them. They are fixed on the screen, so scrolling the page could not uncover them.
+
 ## 0.42.29    *2026-12-06*
 
 - Auto-login (`_al`) on Android tablets running the Cortex Kiosk app (1.0.0 or later): the email and password set for the device in IoT Manager are used, as on the Linux terminals, instead of the copy kept in the browser. The app hands them to the top page only, on the kiosk's own site. Without a sign-in set in IoT Manager, or in any other browser, nothing changes: the local copy is used as before. New: `ktl.sysInfo.isCortexKiosk()`.

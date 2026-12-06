@@ -7,7 +7,7 @@
  * 2019-2026
  * */
 
-const KTL_VERSION = '0.42.29';
+const KTL_VERSION = '0.42.30';
 
 const IFRAME_WND_ID = 'iFrameWnd';
 window.IFRAME_WND_ID = IFRAME_WND_ID;
@@ -35527,6 +35527,17 @@ function Ktl($, appInfo) {
                             $('body').addClass('ktlBottomExtraSpaces');
                             $('.kn-modal .kn-scene').addClass('ktlBottomExtraSpaces');
                             $('#simple-keyboard').show();
+
+                            // KTL's fixed popups (password, Dev Tools) do not move with the page scroll: lift them above the keyboard.
+                            const popup = $(target).closest('.devBtnsDiv');
+                            if (popup.length) {
+                                const keyboardTop = $('#simple-keyboard')[0].getBoundingClientRect().top;
+                                const rect = popup[0].getBoundingClientRect();
+                                if (rect.bottom > keyboardTop - 10) {
+                                    const newTop = Math.max(5, keyboardTop - 10 - rect.height);
+                                    popup.css('top', (parseFloat(popup.css('top')) - (rect.top - newTop)) + 'px');
+                                }
+                            }
                         }
 
                         if (($(target).offset().top - $(document).scrollTop()) > ($(window).height() - $('#simple-keyboard').height() - 100)) {
