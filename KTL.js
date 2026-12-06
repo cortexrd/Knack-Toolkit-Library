@@ -7,7 +7,7 @@
  * 2019-2026
  * */
 
-const KTL_VERSION = '0.42.28';
+const KTL_VERSION = '0.42.29';
 
 const IFRAME_WND_ID = 'iFrameWnd';
 window.IFRAME_WND_ID = IFRAME_WND_ID;
@@ -30906,8 +30906,9 @@ function Ktl($, appInfo) {
                 if (!viewId) return;
 
                 //If Linux OS, start by querying the login credential from the local server, if present.
+                //Same on an Android tablet running the Cortex Kiosk app, which answers in place of the local server.
                 const sys = ktl.sysInfo.getSysInfo();
-                if (sys.os === 'Linux' /*&& sys.processor.includes('arm')*/) {
+                if (sys.os === 'Linux' /*&& sys.processor.includes('arm')*/ || ktl.sysInfo.isCortexKiosk()) {
                     ktl.sysInfo.getLinuxDeviceInfo()
                         .then(svrResponse => {
                             let credentials = null;
@@ -33891,8 +33892,30 @@ function Ktl($, appInfo) {
                 return cfg;
             },
 
+            //True in the Cortex Kiosk app (Android tablets), version 1.0.0 or later.
+            isCortexKiosk: function () {
+                return !!(window.CortexKiosk && typeof window.CortexKiosk.requestDeviceInfo === 'function');
+            },
+
             getLinuxDeviceInfo: function () {
                 return new Promise(function (resolve, reject) {
+                    //Cortex Kiosk has no local server: the app calls window.cortexKioskDeviceInfo on the top page with the same reply.
+                    if (ktl.sysInfo.isCortexKiosk()) {
+                        const timeout = setTimeout(() => {
+                            delete window.cortexKioskDeviceInfo;
+                            reject('Cortex Kiosk did not answer');
+                        }, 3000);
+
+                        window.cortexKioskDeviceInfo = function (responseData) {
+                            clearTimeout(timeout);
+                            delete window.cortexKioskDeviceInfo;
+                            resolve(responseData);
+                        };
+
+                        window.CortexKiosk.requestDeviceInfo();
+                        return;
+                    }
+
                     const sys = ktl.sysInfo.getSysInfo();
                     if (sys.os !== 'Linux' /*|| !sys.processor.includes('arm')*/) return reject('Device not running a Linux OS');
 

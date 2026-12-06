@@ -1,5 +1,9 @@
 # Knack Toolkit Library Changelog
 
+## 0.42.29    *2026-12-06*
+
+- Auto-login (`_al`) on Android tablets running the Cortex Kiosk app (1.0.0 or later): the email and password set for the device in IoT Manager are used, as on the Linux terminals, instead of the copy kept in the browser. The app hands them to the top page only, on the kiosk's own site. Without a sign-in set in IoT Manager, or in any other browser, nothing changes: the local copy is used as before. New: `ktl.sysInfo.isCortexKiosk()`.
+
 ## 0.42.28    *2026-12-05*
 
 - Virtual keyboard: text that reaches the field another way (paste, physical keyboard, remote view of the Android kiosk) is now picked up by the keyboard. Before, its own copy of the field was stale, so the next key replaced the whole field with that copy (paste "Hello World", tap "!" → "!") and Backspace seemed to do nothing. A paste lands at the caret and the keys continue from there
