@@ -1,5 +1,9 @@
 # Knack Toolkit Library Changelog
 
+## 0.42.31    *2026-12-10*
+
+- Page integrity monitor: a view hidden by a page rule is no longer taken for an incomplete page. Knack keeps the view's entry in `Knack.views` from an earlier visit of the same page with another record, where the rule did not hide it; the monitor then found an entry without an element, retried three times and reloaded the page (KEC_1026 "View view_x not properly loaded"). The views without an element are now noted at each scene render and skipped. A view that has its element but is empty is still reported
+
 ## 0.42.30    *2026-12-06*
 
 - Virtual keyboard: KTL's own popups (the password box, Dev Tools) are moved above the keyboard when it opens over them. They are fixed on the screen, so scrolling the page could not uncover them.

@@ -7,7 +7,7 @@
  * 2019-2026
  * */
 
-const KTL_VERSION = '0.42.30';
+const KTL_VERSION = '0.42.31';
 
 const IFRAME_WND_ID = 'iFrameWnd';
 window.IFRAME_WND_ID = IFRAME_WND_ID;
@@ -33639,6 +33639,16 @@ function Ktl($, appInfo) {
             const MONITOR_INTERVAL = 30000; // Check every 30 seconds
             let monitorIntervalId = null;
 
+            //Views hidden by page rules have no element once the scene is rendered, but Knack.views keeps their entry
+            //from an earlier visit of the same page with another record: not an incomplete page.
+            let viewsHiddenByRules = { sceneKey: '', viewIds: [] };
+            $(document).on('knack-scene-render.any', function (event, scene) {
+                viewsHiddenByRules = {
+                    sceneKey: scene.key,
+                    viewIds: Knack.router.scene_view.model.views.models.map(view => view.id).filter(viewId => !document.getElementById(viewId))
+                };
+            });
+
             function monitorPageIntegrity() {
                 clearInterval(monitorIntervalId);
                 monitorIntervalId = setInterval(() => {
@@ -33668,6 +33678,9 @@ function Ktl($, appInfo) {
                     for (const view of Knack.router.scene_view.model.views.models) {
                         const viewId = view.id;
                         if (viewId && !Knack.views[viewId] && !document.getElementById(viewId)) //Dead view that remains in the Builder (Knack bug) — skip only if also absent from DOM.
+                            continue;
+
+                        if (viewsHiddenByRules.sceneKey === Knack.router.current_scene_key && viewsHiddenByRules.viewIds.includes(viewId) && !document.getElementById(viewId))
                             continue;
 
                         const viewSelector = `#${viewId}`;
