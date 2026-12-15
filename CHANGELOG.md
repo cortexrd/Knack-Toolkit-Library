@@ -1,5 +1,9 @@
 # Knack Toolkit Library Changelog
 
+## 0.42.32    *2026-12-15*
+
+- Virtual keyboard on touch screens: typing in an inline edit box works. Knack's inline edit popover closes on a touch outside of it, and each key of the keyboard counted as one: the box closed and nothing was typed (seen on the Android tablets). The keyboard is now marked `prevent-close`, which Knack's popover honours, and touches on it no longer reach the page. Regular fields and mouse-driven terminals were not affected.
+
 ## 0.42.31    *2026-12-10*
 
 - Page integrity monitor: a view hidden by a page rule is no longer taken for an incomplete page. Knack keeps the view's entry in `Knack.views` from an earlier visit of the same page with another record, where the rule did not hide it; the monitor then found an entry without an element, retried three times and reloaded the page (KEC_1026 "View view_x not properly loaded"). The views without an element are now noted at each scene render and skipped. A view that has its element but is empty is still reported

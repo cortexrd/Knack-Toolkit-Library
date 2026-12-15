@@ -7,7 +7,7 @@
  * 2019-2026
  * */
 
-const KTL_VERSION = '0.42.31';
+const KTL_VERSION = '0.42.32';
 
 const IFRAME_WND_ID = 'iFrameWnd';
 window.IFRAME_WND_ID = IFRAME_WND_ID;
@@ -35315,10 +35315,12 @@ function Ktl($, appInfo) {
                     const Keyboard = window.SimpleKeyboard.default;
                     let target;
 
-                    $('body').append('<div id="simple-keyboard" class="simple-keyboard"></div>');
+                    //prevent-close: on a touch screen, Knack's inline edit popover (Drop) also closes on a touchstart outside of it,
+                    //unless the touched element is inside a .prevent-close. Without it, each key closed the popover and nothing was typed.
+                    $('body').append('<div id="simple-keyboard" class="simple-keyboard prevent-close"></div>');
                     $('#simple-keyboard').hide();
 
-                    $('#simple-keyboard').on('click', event => {
+                    $('#simple-keyboard').on('click touchstart', event => {
                         event.stopPropagation();
                     })
 
