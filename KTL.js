@@ -12337,6 +12337,9 @@ function Ktl($, appInfo) {
         // Persist scroll positions for views with sticky headers so we can restore after refresh
         var stickyScrollPositions = {};
 
+        // Views whose sticky header was measured while hidden (height 0), with their height. Measured again at scene render.
+        const stickyHeadersToMeasure = new Map();
+
         //TODO: Migrate all variables here.
         var cfg = {
             hscCollapsedColumnsWidth: '5',
@@ -12345,6 +12348,13 @@ function Ktl($, appInfo) {
         }
 
         $(document).on('knack-scene-render.any', function (event, scene) {
+            //Knack hides the page until all its views have rendered. It is visible by now.
+            stickyHeadersToMeasure.forEach((viewHeight, viewSelector) => {
+                if (document.getElementById(viewSelector))
+                    ktl.views.stickTableHeader(viewSelector, viewHeight);
+            });
+            stickyHeadersToMeasure.clear();
+
             //In developer mode, add a checkbox to pause all views' auto-refresh.
             if (ktl.core.getCfg().enabled.devPauseAutoRefresh && ktl.account.isDeveloper() && !ktl.scenes.isiFrameWnd()) {
                 var utilityBar = document.getElementById('ktlUtilityBar');
@@ -24668,8 +24678,11 @@ function Ktl($, appInfo) {
                         .map((name) => ({ name, index: Number.parseInt(name.split('-')[3], 10) }))
                         .sort((a, b) => a.index - b.index);
 
+                    if (groups.length && !headerHeight)
+                        stickyHeadersToMeasure.set(viewSelector, viewHeight);
+
                     for (const group of groups) {
-                        const groupRow = document.querySelector(`.${group.name}`);
+                        const groupRow = document.querySelector(`#${viewSelector} tbody tr.${group.name}`);
                         const outerHeight = groupRow?.getBoundingClientRect()?.height ?? 0;
                         const topVal = stickyTopOffset - group.index;
                         cssText += `#${viewSelector} tbody tr.${group.name} { position: sticky; top: ${topVal}px; z-index: 4; color: black; }\n`;
@@ -25224,13 +25237,17 @@ function Ktl($, appInfo) {
 
             getGridColspan: function (viewId) {
                 if (!viewId) return 0;
-                // Try to get the number of visible header columns first
-                let colspan = $(`#${viewId} thead tr th:visible`).length;
 
-                // If no headers are visible, fallback to visible cells in the first non-group row
+                // Check each element's own display instead of :visible, which finds nothing while Knack still hides the page.
+                const isDisplayed = (index, el) => getComputedStyle(el).display !== 'none';
+
+                // Try to get the number of displayed header columns first
+                let colspan = $(`#${viewId} thead tr th`).filter(isDisplayed).length;
+
+                // If there are no displayed headers, fallback to displayed cells in the first non-group row
                 if (colspan === 0) {
-                    const firstRow = $(`#${viewId} tbody tr:not(.kn-table-group):visible`).first();
-                    colspan = firstRow.find('td:visible').length;
+                    const firstRow = $(`#${viewId} tbody tr:not(.kn-table-group)`).filter(isDisplayed).first();
+                    colspan = firstRow.find('td').filter(isDisplayed).length;
                 }
                 return colspan;
             },
